@@ -1,0 +1,42 @@
+---
+title: "LLM Feedback"
+output: html_document
+date: "2026-12-11"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Feedback Notes: 
+
+in order for it to be reproducible instead of uploading or reading the data as a file on your desktop its better to do the read.csv("filename")
+They added a “region” column to their dataset which we were not given region data so we were confused as to why that was added or where that came from (our data does not have region data so we could not run some of the code without fixing it)
+They directly edited their excel file to be a csv, and also added a region column (presumably with the region z) directly to the dataset
+This means that we can’t run their code without adding a column in r manually 
+Anyone who used the app can’t do this 
+They binary coded mental health and belief but they did a factor coding for physical health with Yes or No
+They cleaned their data nicely and homogenized their data
+With homogenizing the data as NO, N, Y other groups that used the app cannot run this code as our dataset only offered N, Y 
+
+## Task 1:
+They did correct binary coding 
+as.numeric may not be necessary but is good to check 
+Model likely runs 
+Overall the codes looks good
+
+## Task 2:
+Factorized gender and physical health correctly 
+Calculated crude prevalence 
+Factored for MH, gender, smoker, region, PH 
+Overall the code looks good
+The question was to assess prevalence of a health issue within a population while adjusting for factors. In your code you ran Belief against MH. However belief should be one of the factors affecting the health conditions and thus be adjusted for, not used to assess prevalence.
+
+## MAIN NOTES: 
+We unfortunately couldn’t knit the markdown due to the way the team handled the data originally. Even when we used our datasets (in the working directory), there had been other steps introduced prior to this stage which we couldn’t replicate). We tried to introduce our own processing of the datasets in R but were unable to do so in the time given (too many steps to be performed, from reading the excel data and converting it to a csv, rearranging the columns, adding a new column to the team data and making sure it was all aligned, etc)
+
+Notes for task 1 and task 2 are thus our best guess based on the contents of the code, rather than results when it runs
+Overall the logic of the code is great, but we can’t replicate it due to the team directly editing their dataset.
+With more time we could probably recreate their dataset, but this is tricky when we can’t actually tell what was contained in some columns (e.g. region for GROUP_DATA)
+
+We think the team maybe didn’t load the population dataset (for task 3) although can’t say for sure
