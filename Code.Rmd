@@ -9,3 +9,82 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
+# loading the datasets into R
+```{r}
+TEAM_DATA <- read.csv("/Users/lola/Desktop/DATA.csv", sep = ";")
+A <- read.csv("/Users/lola/Desktop/A.csv", sep= ";")
+B <- read.csv("/Users/lola/Desktop/B.csv", sep = ";")
+P <- read.csv("/Users/lola/Desktop/P.csv", sep = ";")
+SouthEast <- read.csv("/Users/lola/Desktop/SouthEast.csv", sep = ";")
+```
+
+# merging the datasets
+```{r}
+# checking the column names for each dataset
+head(TEAM_DATA)
+head(A)
+head(B)
+head(P)
+head(SouthEast)
+
+# renaming column names in TEAM_DATA to match datasets A, B, P, SouthEast
+colnames(TEAM_DATA)[4] <- "Age"
+colnames(TEAM_DATA)[2] <- "MH"
+colnames(TEAM_DATA)[6] <- "PH"
+colnames(TEAM_DATA)[1] <- "Belief"
+colnames(TEAM_DATA)[5] <- "Gender"
+colnames(TEAM_DATA)[7] <- "Region"
+
+# renaming column names in SouthEast to match datasets A, B, P, TEAM_DATA
+colnames(SouthEast)[2] <- "PH"
+colnames(SouthEast)[3] <- "MH"
+
+# recoding TEAM_DATA to match the other datasets
+TEAM_DATA$Belief <- ifelse(TEAM_DATA$Belief==1, "Y", "N")
+TEAM_DATA$MH <- ifelse(TEAM_DATA$MH==1, "Y", "N")
+TEAM_DATA$PH <- ifelse(TEAM_DATA$PH=="NO", "N", "Y")
+head(TEAM_DATA)
+
+# merging the datasets
+library(tidyverse)
+combined_data <- bind_rows(TEAM_DATA, A, B, P, SouthEast) 
+
+# coding PH and Smoker the same across all datasets
+unique(combined_data$PH) ## find all unique values in a column
+combined_data$PH <- ifelse(combined_data$PH == "N" | combined_data$PH == "No" | combined_data$PH == "NO", "N", "Y")
+
+unique(combined_data$Smoker)
+combined_data$Smoker <- ifelse(combined_data$Smoker == "Current" | combined_data$Smoker == "Y", "Y", "N")
+```
+
+# RQ1: conducting a binomial regression to assess whether individauls with on-going health issues believe their condition will get worse while waiting for treatment.
+```{r}
+combined_data$Belief <- ifelse(combined_data$Belief=="N", "0", "1")
+combined_data$MH <- ifelse(combined_data$MH=="N", "0", "1")
+combined_data$Belief <- as.numeric(combined_data$Belief)
+combined_data$MH <- as.numeric(combined_data$MH)
+
+model_rq1 <- glm(Belief~MH, data = combined_data, family = "binomial")
+summary(model_rq1)
+```
+
+# RQ2: assessing the prevalence of health issues in the cohort (adjusting for factors).
+```{r}
+# data cleaning: coding categorical variables as factors
+head(combined_data) # checking the dataset
+combined_data$Gender <- as.factor(combined_data$Gender) 
+combined_data$PH <- as.factor(combined_data$PH) 
+
+# calculating the crude prevalence
+mean(combined_data$MH)*100
+
+# calculating the adjusted prevalence
+model_rq2 <- glm(Belief~MH+Gender+Smoker+Region+PH, data = combined_data, family = "binomial") # adjusted by gender, smoking, region, physical activity
+summary(model_rq2)
+```
+
+# RQ3: assessing how representative the sample is compared to the population.
+```{r}
+
+```
+
